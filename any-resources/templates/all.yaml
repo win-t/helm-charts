@@ -1,0 +1,16 @@
+{{- if kindIs "string" .Values.resources }}
+  {{- tpl .Values.resources $ | nindent 0 }}
+{{- else if kindIs "slice" .Values.resources }}
+  {{- range .Values.resources }}
+---
+    {{- if kindIs "map" . }}
+      {{- toYaml . | nindent 0 }}
+    {{- else if kindIs "string" . }}
+      {{- tpl . $ | nindent 0 }}
+    {{- else }}
+      {{- fail "expecting string or object" }}
+    {{- end }}
+  {{- end }}
+{{- else }}
+  {{- fail "expecting string or array"}}
+{{- end }}

@@ -1,0 +1,49 @@
+name: Release Chart
+
+defaults:
+  run:
+    shell: bash
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+
+      - name: Install Helm
+        uses: azure/setup-helm@v5
+
+      - name: Package charts
+        run: |
+          set -euxo pipefail
+          for chart in */Chart.yaml; do
+            helm package ${chart%%/*} -d .deploy
+          done
+
+      - name: Checkout gh-pages
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Update repo index
+        run: |
+          cp .deploy/*.tgz gh-pages/
+          helm repo index gh-pages --url https://win-t.github.io/helm-charts/
+
+      - name: Push to gh-pages
+        run: |
+          cd gh-pages
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
+          git add .
+          git commit -m "Release $(date)" || echo "No changes"
+          git push
