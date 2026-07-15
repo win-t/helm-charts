@@ -1,0 +1,11 @@
+apiVersion: v1
+entries:
+  any-resources:
+  - apiVersion: v2
+    created: "2026-07-15T09:59:21.016630387Z"
+    digest: 5e883cfb0f85ad6f1f9beefdbf6095c2e89a2c7ff85360b876ba825ba98813e3
+    name: any-resources
+    urls:
+    - https://win-t.github.io/helm-charts/any-resources-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-07-15T09:59:21.016315506Z"
