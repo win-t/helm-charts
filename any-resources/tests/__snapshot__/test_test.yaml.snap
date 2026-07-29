@@ -1,0 +1,63 @@
+mixed array resources with template:
+  1: |
+    apiVersion: v1
+    data:
+      a: b
+    kind: ConfigMap
+    metadata:
+      name: test-release-aa
+  2: |
+    apiVersion: v1
+    data:
+      a: b
+    kind: ConfigMap
+    metadata:
+      name: bb
+multi string resources:
+  1: |
+    apiVersion: v1
+    data:
+      a: b
+    kind: ConfigMap
+    metadata:
+      name: aa
+  2: |
+    apiVersion: v1
+    data:
+      a: b
+    kind: ConfigMap
+    metadata:
+      name: bb
+single string resource:
+  1: |
+    apiVersion: v1
+    data:
+      a: b
+    kind: ConfigMap
+    metadata:
+      name: aa
+string resource with template:
+  1: |
+    apiVersion: v1
+    data:
+      a: b
+    kind: ConfigMap
+    metadata:
+      name: test-release-aa
+using helper:
+  1: |
+    apiVersion: v1
+    data:
+      result: "3"
+    kind: ConfigMap
+    metadata:
+      name: aa
+using other values:
+  1: |
+    apiVersion: v1
+    data:
+      a: b
+      c: d
+    kind: ConfigMap
+    metadata:
+      name: aa

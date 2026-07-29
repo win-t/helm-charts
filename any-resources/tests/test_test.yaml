@@ -1,0 +1,107 @@
+suit: alltest
+release:
+  name: test-release
+tests:
+  - it: single string resource
+    set:
+      resources: |
+        apiVersion: v1
+        data:
+          a: b
+        kind: ConfigMap
+        metadata:
+          name: aa
+    asserts:
+      - matchSnapshot: {}
+  - it: multi string resources
+    set:
+      resources: |
+        apiVersion: v1
+        data:
+          a: b
+        kind: ConfigMap
+        metadata:
+          name: aa
+        ---
+        apiVersion: v1
+        data:
+          a: b
+        kind: ConfigMap
+        metadata:
+          name: bb
+    asserts:
+      - matchSnapshot: {}
+  - it: string resource with template
+    set:
+      resources: |
+        apiVersion: v1
+        data:
+          a: b
+        kind: ConfigMap
+        metadata:
+          name: {{ .Release.Name }}-aa
+    asserts:
+      - matchSnapshot: {}
+      - equal:
+          path: metadata.name
+          value: test-release-aa
+  - it: mixed array resources with template
+    set:
+      resources:
+        - |
+          apiVersion: v1
+          data:
+            a: b
+          kind: ConfigMap
+          metadata:
+            name: {{ .Release.Name }}-aa
+        - apiVersion: v1
+          data:
+            a: b
+          kind: ConfigMap
+          metadata:
+            name: bb
+    asserts:
+      - matchSnapshot: {}
+      - documentIndex: 0
+        equal:
+          path: metadata.name
+          value: test-release-aa
+  - it: using other values
+    set:
+      somedata:
+        a: b
+        c: d
+      resources: |
+        apiVersion: v1
+        data:
+          {{- .Values.somedata | toYaml | nindent 2 }}
+        kind: ConfigMap
+        metadata:
+          name: aa
+    asserts:
+      - matchSnapshot: {}
+      - equal:
+          path: data
+          value:
+            a: b
+            c: d
+  - it: using helper
+    set:
+      somedata:
+        a: 1
+        b: 2
+      helper: |
+        {{ $_ := set $.Values "result" (add .Values.somedata.a .Values.somedata.b) }}
+      resources: |
+        apiVersion: v1
+        data:
+          result: {{ .Values.result | quote }}
+        kind: ConfigMap
+        metadata:
+          name: aa
+    asserts:
+      - matchSnapshot: {}
+      - equal:
+          path: data.result
+          value: "3"
